@@ -163,7 +163,7 @@ export function RegisterForm() {
     }
 
     const initialStatus = isFreePlan ? 'active' : 'pending_investment';
-    const totalInvestment = isFreePlan ? 0 : null;
+    const totalInvestment = 0; // Always initialize to 0
 
     const { error: profileError } = await supabase
       .from('profiles')
@@ -303,3 +303,5 @@ export function RegisterForm() {
     </GlowingCard>
   );
 }
+
+    
