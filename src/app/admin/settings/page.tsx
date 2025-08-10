@@ -4,9 +4,37 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Bell, Shield, KeyRound, User } from "lucide-react";
+import { Bell, Shield, KeyRound, User, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { deleteAllUserData } from "./_actions";
 
 export default function AdminSettingsPage() {
+    const [isResetting, setIsResetting] = useState(false);
+    const { toast } = useToast();
+
+    const handleReset = async () => {
+        setIsResetting(true);
+        const { success, error } = await deleteAllUserData();
+        if (error) {
+            toast({ variant: 'destructive', title: 'Error', description: `Failed to reset data: ${error}`});
+        } else {
+            toast({ title: 'Success', description: 'All user data has been cleared.'});
+        }
+        setIsResetting(false);
+    }
+
     return (
         <div className="p-4 md:p-8 space-y-8">
             <div>
@@ -56,6 +84,34 @@ export default function AdminSettingsPage() {
                 </CardHeader>
                 <CardContent>
                    <p className="text-sm text-muted-foreground">Admin notification settings will be available soon.</p>
+                </CardContent>
+            </Card>
+
+            <Card className="border-destructive">
+                <CardHeader>
+                    <CardTitle className="text-destructive flex items-center gap-2"><Trash2 /> Danger Zone</CardTitle>
+                    <CardDescription>These actions are irreversible and will permanently delete data.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="destructive">Reset Platform</Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete all users, investments, withdrawals, and referral data from the platform.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel disabled={isResetting}>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleReset} disabled={isResetting} className="bg-destructive hover:bg-destructive/90">
+                                {isResetting ? 'Resetting...' : 'Yes, delete all data'}
+                            </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </CardContent>
             </Card>
 
