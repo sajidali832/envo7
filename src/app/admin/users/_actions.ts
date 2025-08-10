@@ -6,7 +6,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 export async function getUsers() {
     const { data: profiles, error: profileError } = await supabaseAdmin
         .from('profiles')
-        .select('id, username, balance, status, total_investment, daily_earnings, referral_earnings')
+        .select('id, username, balance, status, total_investment, daily_earnings, referral_earnings, location')
         .order('username');
 
     if (profileError) {
@@ -30,15 +30,19 @@ export async function getUsers() {
     return { data: finalUsers, error: null };
 }
 
-export async function deleteUser(userId: string) {
-    // Note: RLS with ON DELETE CASCADE should handle cleaning up the profile.
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
-
+export async function blockUser(userId: string, action: 'block' | 'unblock') {
+    const newStatus = action === 'block' ? 'blocked' : 'active';
+    
+    const { error } = await supabaseAdmin
+        .from('profiles')
+        .update({ status: newStatus })
+        .eq('id', userId);
+    
     if (error) {
-        console.error('Error deleting user:', error);
+        console.error('Error blocking/unblocking user:', error);
         return { success: false, error: error.message };
     }
-
+    
     return { success: true, error: null };
 }
 

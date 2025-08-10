@@ -8,6 +8,8 @@ import { CheckCircle, Zap, Gift, Star } from 'lucide-react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/landing/footer';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 
 type Plan = {
     id: number;
@@ -28,6 +30,23 @@ type PlansClientPageProps = {
 }
 
 export function PlansClientPage({ plans, referrerName, refId }: PlansClientPageProps) {
+    const { user } = useAuth();
+    const router = useRouter();
+
+    const handleSelectPlan = (e: React.MouseEvent, plan: Plan) => {
+        // Prevent default navigation
+        e.preventDefault();
+
+        // If the user is logged in and trying to use their own referral link, redirect them to the dashboard.
+        if(user && user.id === refId) {
+            router.push('/dashboard');
+            return;
+        }
+
+        // Otherwise, proceed to registration
+        router.push(`/register?plan=${plan.id}${refId ? `&ref=${refId}`: ''}`);
+    };
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
@@ -103,7 +122,7 @@ export function PlansClientPage({ plans, referrerName, refId }: PlansClientPageP
                   </CardContent>
                   <CardFooter>
                     <Button className="w-full" size="lg" asChild>
-                       <Link href={`/register?plan=${plan.id}${refId ? `&ref=${refId}`: ''}`}>Select Plan</Link>
+                       <Link href={`/register?plan=${plan.id}${refId ? `&ref=${refId}`: ''}`} onClick={(e) => handleSelectPlan(e, plan)}>Select Plan</Link>
                     </Button>
                   </CardFooter>
                 </GlowingCard>

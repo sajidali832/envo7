@@ -39,7 +39,10 @@ export default function Home() {
           router.replace('/dashboard');
         } else if (profile.status === 'pending_approval' || profile.status === 'pending_investment') {
           router.replace('/approval-pending');
-        } else {
+        } else if (profile.status === 'blocked') {
+            router.replace('/blocked');
+        }
+        else {
           // Handles other statuses like 'rejected', 'inactive'.
           // They can stay on the landing page to sign in again or choose a new plan.
           setIsRedirecting(false);

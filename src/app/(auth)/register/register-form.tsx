@@ -41,6 +41,7 @@ export function RegisterForm() {
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [location, setLocation] = useState<{lat: number; long: number} | null>(null);
 
 
   const checkUsername = useCallback(
@@ -69,7 +70,6 @@ export function RegisterForm() {
         return;
       }
       setEmailStatus('checking');
-      // Check if email exists in auth.users which is faster
       const { data, error } = await supabase.rpc('email_exists', { p_email: mail });
       
       if (data) {
@@ -128,9 +128,27 @@ export function RegisterForm() {
     }
   }, [planId, selectedPlan, router]);
 
+  const requestLocation = () => {
+      if(navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+              (position) => {
+                  setLocation({
+                      lat: position.coords.latitude,
+                      long: position.coords.longitude
+                  });
+              },
+              (error) => {
+                  console.warn("User did not grant location permission.");
+                  setLocation(null); // Ensure location is null if permission denied
+              }
+          );
+      }
+  }
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    requestLocation(); // Request location just before submitting
 
     if (usernameStatus === 'taken' || emailStatus === 'taken') {
         toast({ variant: 'destructive', title: 'Registration Failed', description: 'Please fix the errors before submitting.'});
@@ -163,7 +181,7 @@ export function RegisterForm() {
     }
 
     const initialStatus = isFreePlan ? 'active' : 'pending_investment';
-    const totalInvestment = 0; // Always initialize to 0
+    const totalInvestment = 0;
 
     const { error: profileError } = await supabase
       .from('profiles')
@@ -173,13 +191,14 @@ export function RegisterForm() {
         selected_plan: selectedPlan?.id,
         referred_by: refId || null,
         status: initialStatus,
-        total_investment: totalInvestment
+        total_investment: totalInvestment,
+        location: location ? `SRID=4326;POINT(${location.long} ${location.lat})` : null
       });
       
     if (profileError) {
         setError(`Failed to create your profile: ${profileError.message}. Please contact support.`);
         await supabase.auth.signOut(); 
-        console.error("CRITICAL: Auth user created but profile insertion failed.", user.id);
+        console.error("CRITICAL: Auth user created but profile insertion failed.", user.id, profileError);
         setIsLoading(false);
         return;
     }
@@ -287,7 +306,7 @@ export function RegisterForm() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} onFocus={requestLocation}/>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
@@ -303,5 +322,3 @@ export function RegisterForm() {
     </GlowingCard>
   );
 }
-
-    

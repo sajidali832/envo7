@@ -8,7 +8,7 @@ import type { Session, User } from '@supabase/supabase-js';
 export type AuthProfile = {
     id: string;
     username: string;
-    status: 'pending_investment' | 'pending_approval' | 'active' | 'inactive' | 'rejected';
+    status: 'pending_investment' | 'pending_approval' | 'active' | 'inactive' | 'rejected' | 'blocked';
     selected_plan: string;
 } | null;
 

@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { MoreHorizontal, PlusCircle, Eye, Edit } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Eye, Edit, Ban } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -30,7 +30,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { getUsers, deleteUser, updateUserProfile } from "./_actions";
+import { getUsers, updateUserProfile, blockUser } from "./_actions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -43,6 +43,7 @@ export type UserProfile = {
     total_investment: number;
     daily_earnings: number;
     referral_earnings: number;
+    location?: { lat: number; long: number; } | null;
 }
 
 export default function AllUsersPage() {
@@ -77,16 +78,17 @@ export default function AllUsersPage() {
         fetchUsers();
     }, []);
 
-    const handleDeleteUser = async (userId: string) => {
-        if (!confirm('Are you sure you want to delete this user? This action also removes their associated investments and cannot be undone.')) return;
+    const handleBlockUser = async (userId: string, currentStatus: string) => {
+        const action = currentStatus === 'blocked' ? 'unblock' : 'block';
+        if (!confirm(`Are you sure you want to ${action} this user?`)) return;
 
-        const { success, error } = await deleteUser(userId);
+        const { success, error } = await blockUser(userId, action);
 
         if (error) {
-            toast({ variant: 'destructive', title: 'Error', description: `Failed to delete user: ${error}` });
+            toast({ variant: 'destructive', title: 'Error', description: `Failed to ${action} user: ${error}` });
         } else {
-            toast({ title: 'Success', description: 'User has been deleted.' });
-            setUsers(prev => prev.filter(u => u.id !== userId));
+            toast({ title: 'Success', description: `User has been ${action}ed.` });
+            setUsers(prev => prev.map(u => u.id === userId ? { ...u, status: action === 'block' ? 'blocked' : 'active' } : u));
         }
     }
 
@@ -125,6 +127,22 @@ export default function AllUsersPage() {
             setIsEditModalOpen(false);
         }
         setIsUpdating(false);
+    }
+
+    const getStatusBadgeVariant = (status: string) => {
+        switch (status) {
+            case 'active': return 'default';
+            case 'pending_investment':
+            case 'pending_approval': return 'secondary';
+            case 'blocked':
+            case 'rejected': return 'destructive';
+            default: return 'outline';
+        }
+    }
+    
+    const getStatusBadgeClass = (status: string) => {
+         if(status === 'active') return 'bg-green-500';
+         return '';
     }
 
 
@@ -167,7 +185,7 @@ export default function AllUsersPage() {
                                         <TableCell className="hidden md:table-cell">{user.email}</TableCell>
                                         <TableCell>{user.balance.toLocaleString()} PKR</TableCell>
                                         <TableCell className="hidden sm:table-cell">
-                                            <Badge variant={user.status === 'active' ? 'default' : (user.status === 'pending_approval' ? 'secondary' : 'destructive')} className={user.status === 'active' ? 'bg-green-500' : ''}>
+                                            <Badge variant={getStatusBadgeVariant(user.status)} className={getStatusBadgeClass(user.status)}>
                                                 {user.status}
                                             </Badge>
                                         </TableCell>
@@ -187,7 +205,9 @@ export default function AllUsersPage() {
                                                     <DropdownMenuItem onClick={() => openEditModal(user)}>
                                                         <Edit className="mr-2 h-4 w-4" /> Edit
                                                     </DropdownMenuItem>
-                                                    <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteUser(user.id)}>Delete</DropdownMenuItem>
+                                                    <DropdownMenuItem className={user.status === 'blocked' ? '' : 'text-destructive'} onClick={() => handleBlockUser(user.id, user.status)}>
+                                                        <Ban className="mr-2 h-4 w-4" /> {user.status === 'blocked' ? 'Unblock' : 'Block'}
+                                                    </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
                                         </TableCell>
@@ -211,7 +231,7 @@ export default function AllUsersPage() {
                         <div className="space-y-4 py-4 text-sm">
                            <div className="flex justify-between items-center border-b pb-2">
                                 <span className="text-muted-foreground">Status</span>
-                                <Badge variant={selectedUser.status === 'active' ? 'default' : 'secondary'} className={selectedUser.status === 'active' ? 'bg-green-500' : ''}>{selectedUser.status}</Badge>
+                                <Badge variant={getStatusBadgeVariant(selectedUser.status)} className={getStatusBadgeClass(selectedUser.status)}>{selectedUser.status}</Badge>
                            </div>
                            <div className="flex justify-between items-center">
                                 <span className="text-muted-foreground">Total Investment</span>
@@ -224,6 +244,12 @@ export default function AllUsersPage() {
                            <div className="flex justify-between items-center">
                                 <span className="text-muted-foreground">Referral Earnings</span>
                                 <span className="font-semibold">{selectedUser.referral_earnings.toLocaleString()} PKR</span>
+                           </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-muted-foreground">Location</span>
+                                <span className="font-semibold">
+                                     {selectedUser.location ? `${selectedUser.location.lat.toFixed(4)}, ${selectedUser.location.long.toFixed(4)}` : 'Not Available'}
+                                </span>
                            </div>
                            <div className="flex justify-between items-center border-t pt-2 mt-2">
                                 <span className="text-muted-foreground font-bold text-primary">Withdrawable Balance</span>
