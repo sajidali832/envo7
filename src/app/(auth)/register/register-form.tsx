@@ -69,7 +69,9 @@ export function RegisterForm() {
         return;
       }
       setEmailStatus('checking');
-      const { data, error } = await supabase.from('users_public').select('id').eq('email', mail).single();
+      // Check if email exists in auth.users which is faster
+      const { data, error } = await supabase.rpc('email_exists', { p_email: mail });
+      
       if (data) {
         setEmailStatus('taken');
         setEmailError('This email is already registered. Please sign in.');
