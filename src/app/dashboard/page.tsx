@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { GlowingCard } from "@/components/glowing-card"
-import { DollarSign, Landmark, Users, List, ArrowUpRight } from "lucide-react"
+import { DollarSign, Landmark, Users, List } from "lucide-react"
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
@@ -23,7 +23,7 @@ type DashboardStats = {
 }
 
 export default function DashboardPage() {
-    const { user, profile } = useAuth();
+    const { user } = useAuth();
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -57,7 +57,7 @@ export default function DashboardPage() {
         fetchDashboardData();
     }, [user]);
 
-    const statCards = [
+    const statCards: { title: string; value: string; icon: JSX.Element; glow: 'primary' | 'accent' }[] = [
         { title: "Total Earnings", value: `${stats?.total_earnings.toLocaleString() || '0'} PKR`, icon: <DollarSign />, glow: "primary" },
         { title: "Total Investment", value: stats?.plan_id === '0' ? 'Free Tier' : `${stats?.total_investment.toLocaleString() || '0'} PKR`, icon: <Landmark />, glow: "accent" },
         { title: "Total Referral Earnings", value: `${stats?.total_referral_earnings.toLocaleString() || '0'} PKR`, icon: <Users />, glow: "primary" },
@@ -76,7 +76,7 @@ export default function DashboardPage() {
                     </CardContent>
                 </GlowingCard>
             )) : stats && statCards.map((stat) => (
-                <GlowingCard key={stat.title} glowColor={stat.glow as any}>
+                <GlowingCard key={stat.title} glowColor={stat.glow}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
                         <div className="text-muted-foreground">{stat.icon}</div>

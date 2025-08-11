@@ -19,7 +19,7 @@ type Investment = {
 };
 
 // This function runs on the server and uses the admin client to fetch data.
-export async function getPendingApprovals(): Promise<{data: any[] | null, error: PostgrestError | string | null}> {
+export async function getPendingApprovals(): Promise<{data: Investment[] | null, error: PostgrestError | string | null}> {
     
     // Step 1: Fetch pending investments.
     const { data: investmentData, error: investmentError } = await supabaseAdmin

@@ -4,7 +4,14 @@ import { Button } from '@/components/ui/button';
 import { GlowingCard, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/glowing-card';
 import { CheckCircle, Star } from 'lucide-react';
 
-const plans = [
+const plans: {
+  id: number;
+  title: string;
+  price: string;
+  daily: string;
+  features: string[];
+  glowColor: 'primary' | 'accent';
+}[] = [
   { id: 0, title: 'Free Plan', price: '0 PKR', daily: '20 PKR', features: ['90 Days Validity', 'Standard Referral Bonus'], glowColor: 'primary' },
   { id: 1, title: 'Starter Plan', price: '6,000 PKR', daily: '120 PKR', features: ['80 Days Validity', 'Standard Referral Bonus'], glowColor: 'primary' },
   { id: 2, title: 'Advanced Plan', price: '12,000 PKR', daily: '260 PKR', features: ['75 Days Validity', 'Higher Referral Bonus'], glowColor: 'accent' },
@@ -22,8 +29,8 @@ export function PlansSection() {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-          {plans.map((plan, index) => (
-            <GlowingCard key={plan.title} className="flex flex-col" glowColor={plan.glowColor as any}>
+          {plans.map((plan) => (
+            <GlowingCard key={plan.title} className="flex flex-col" glowColor={plan.glowColor}>
               <CardHeader className="text-center">
                  {plan.id === 0 && (
                        <div className="mx-auto bg-green-600 text-white rounded-full px-4 py-1 text-sm font-semibold mb-2 flex items-center gap-2">

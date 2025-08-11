@@ -1,5 +1,5 @@
 
-import { PlansClientPage } from './client-page';
+import { PlansClientPage, type Plan } from './client-page';
 import { supabase } from '@/lib/supabase';
 
 // This is a server component to fetch data
@@ -22,7 +22,7 @@ export default async function PlansPage({ searchParams }: { searchParams: { ref?
     }
   }
 
-  const plans = [
+  const plans: Plan[] = [
     { id: 0, title: 'Free Plan', price: '0 PKR', priceVal: 0, dailyReturn: 20, validity: 90, bonus: '600 PKR Referral Bonus', glowColor: 'primary' },
     { id: 1, title: 'Starter Plan', price: '6,000 PKR', priceVal: 6000, dailyReturn: 120, validity: 80, bonus: 'Standard Referral Bonus', glowColor: 'primary' },
     { id: 2, title: 'Advanced Plan', price: '12,000 PKR', priceVal: 12000, dailyReturn: 260, validity: 75, bonus: 'Higher Referral Bonus', glowColor: 'accent', isPopular: true },

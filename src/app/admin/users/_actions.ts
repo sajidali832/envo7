@@ -51,9 +51,7 @@ export async function updateUserProfile(userId: string, data: { balance: number;
     const { error } = await supabaseAdmin
         .from('profiles')
         .update(data)
-        .eq('id', userId)
-        .select()
-        .single();
+        .eq('id', userId);
     
     if (error) {
         console.error('Error updating user profile:', error);

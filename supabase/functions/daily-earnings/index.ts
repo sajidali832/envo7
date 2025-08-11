@@ -10,6 +10,7 @@ const planDetails: { [key: string]: { dailyReturn: number } } = {
 
 // This function is triggered by a cron schedule.
 Deno.serve(async (req) => {
+  console.log("Daily earnings function triggered by cron schedule.");
   try {
     // Create a Supabase client with the service role key
     const supabaseAdmin = createClient(
@@ -27,6 +28,8 @@ Deno.serve(async (req) => {
       console.error('Error fetching profiles:', profilesError);
       throw profilesError;
     }
+
+    console.log(`Found ${profiles.length} active users to process.`);
 
     if (!profiles || profiles.length === 0) {
       return new Response(JSON.stringify({ message: 'No active users to process.' }), {
@@ -57,6 +60,7 @@ Deno.serve(async (req) => {
     }
 
     if (profileUpdates.length === 0) {
+      console.log("No users with valid plans found. No updates to perform.");
       return new Response(JSON.stringify({ message: 'No valid user plans to update.' }), {
         headers: { 'Content-Type': 'application/json' },
         status: 200,

@@ -25,7 +25,7 @@ type ReferralHistoryItem = {
     referred_id: string;
     profiles: {
         username: string | null;
-    } | null;
+    }[] | null; // Adjusted to match Supabase's inferred type for joins
 }
 
 export default function ReferralsPage() {
@@ -59,7 +59,7 @@ export default function ReferralsPage() {
                     console.error("Error fetching referral history:", error);
                     toast({ variant: "destructive", title: "Error", description: "Could not fetch referral history." });
                 } else if (data) {
-                    setReferralHistory(data as ReferralHistoryItem[]);
+                    setReferralHistory(data);
                 }
                 setIsLoadingHistory(false);
             }
@@ -130,7 +130,7 @@ export default function ReferralsPage() {
                                 </TableRow>
                             ) : referralHistory.length > 0 ? referralHistory.map((item) => (
                                 <TableRow key={item.id}>
-                                <TableCell>{item.profiles?.username || 'Unnamed User'}</TableCell>
+                                <TableCell>{item.profiles?.[0]?.username || 'Unnamed User'}</TableCell>
                                 <TableCell>{new Date(item.created_at).toLocaleDateString()}</TableCell>
                                 <TableCell className="text-right text-green-600 font-medium">+{item.bonus_amount} PKR</TableCell>
                                 </TableRow>
