@@ -93,7 +93,7 @@ export default function SignInPage() {
         <CardFooter className="flex flex-col gap-4">
           <Button type="submit" className="w-full glow-primary" isLoading={isLoading}>Sign In</Button>
           <p className="text-sm text-muted-foreground">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/plans" className="font-semibold text-primary hover:underline">
               Select a plan first
             </Link>

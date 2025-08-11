@@ -92,7 +92,7 @@ export function InvestForm() {
               <CheckCircle className="h-8 w-8" />
             </div>
             <CardTitle className="text-2xl">Complete Your Investment</CardTitle>
-            <CardDescription>You're one step away from activating your plan.</CardDescription>
+            <CardDescription>You&apos;re one step away from activating your plan.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="bg-secondary p-4 rounded-lg">

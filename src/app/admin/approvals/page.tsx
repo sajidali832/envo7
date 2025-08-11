@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, X, Download } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 // We will create an action to fetch data using the admin client securely.
@@ -37,7 +37,7 @@ export default function ApprovalsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const { toast } = useToast();
 
-    const fetchApprovals = async () => {
+    const fetchApprovals = useCallback(async () => {
         setIsLoading(true);
         const {data, error} = await getPendingApprovals();
 
@@ -53,7 +53,7 @@ export default function ApprovalsPage() {
         }
         
         setIsLoading(false);
-    };
+    }, [toast]);
 
     useEffect(() => {
         fetchApprovals();
@@ -72,10 +72,10 @@ export default function ApprovalsPage() {
         return () => {
             supabase.removeChannel(channel);
         };
-    }, []);
+    }, [fetchApprovals]);
 
     const handleApproval = async (investment: Investment, newStatus: 'approved' | 'rejected') => {
-        const { success, error } = await updateInvestmentStatus(investment, newStatus);
+        const { success: _success, error } = await updateInvestmentStatus(investment, newStatus);
         
         if (error) {
             toast({ variant: 'destructive', title: 'Error', description: error});
@@ -152,7 +152,7 @@ export default function ApprovalsPage() {
                             <div className="md:col-span-2 flex flex-col justify-center">
                                  <h4 className="font-semibold mb-4">Action Required</h4>
                                 <p className="text-muted-foreground mb-4">
-                                    Verify the payment screenshot and the amount. Once approved, the user's dashboard will be activated and their investment will be recorded.
+                                    Verify the payment screenshot and the amount. Once approved, the user&apos;s dashboard will be activated and their investment will be recorded.
                                 </p>
                                 <div className="flex gap-4">
                                     <Button className="flex-1 glow-primary" size="lg" onClick={() => handleApproval(approval, 'approved')}>

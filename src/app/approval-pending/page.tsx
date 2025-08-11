@@ -41,7 +41,7 @@ export default function ApprovalPendingPage() {
     
     const channel = supabase
       .channel(`profile-status:${user.id}`)
-      .on<any>(
+      .on<{ status: ApprovalStatus }>(
         'postgres_changes',
         {
           event: 'UPDATE',
@@ -50,7 +50,7 @@ export default function ApprovalPendingPage() {
           filter: `id=eq.${user.id}`,
         },
         (payload) => {
-          const newStatus = payload.new.status as ApprovalStatus;
+          const newStatus = (payload.new as { status: ApprovalStatus }).status;
           setStatus(newStatus);
           if (newStatus === 'active') {
             // Give a moment for the user to see the "Approved!" message
@@ -98,7 +98,7 @@ export default function ApprovalPendingPage() {
       switch (status) {
         case 'active': return <p className='text-sm text-muted-foreground'>Redirecting you to the dashboard...</p>;
         case 'rejected': return <p className='text-sm text-muted-foreground'>Please contact support for assistance or try again.</p>;
-        default: return <p className='text-sm text-muted-foreground'>You can safely leave this page. We'll update your status automatically.</p>
+        default: return <p className='text-sm text-muted-foreground'>You can safely leave this page. We&apos;ll update your status automatically.</p>
       }
   }
 

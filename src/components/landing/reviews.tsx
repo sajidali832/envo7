@@ -43,7 +43,7 @@ export function ReviewsSection() {
               </CardHeader>
               <CardContent>
                 <StarRating />
-                <p className="mt-4 text-muted-foreground italic text-sm">"{item.review}"</p>
+                <p className="mt-4 text-muted-foreground italic text-sm">&quot;{item.review}&quot;</p>
               </CardContent>
             </GlowingCard>
           ))}

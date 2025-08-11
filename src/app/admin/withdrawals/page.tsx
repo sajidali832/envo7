@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, X, CheckCircle } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { getPendingWithdrawals, updateWithdrawalStatus, type WithdrawalRequest } from './_actions';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
@@ -15,7 +15,7 @@ export default function AdminWithdrawalsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const { toast } = useToast();
 
-    const fetchWithdrawals = async () => {
+    const fetchWithdrawals = useCallback(async () => {
         setIsLoading(true);
         const { data, error } = await getPendingWithdrawals();
 
@@ -25,7 +25,7 @@ export default function AdminWithdrawalsPage() {
             setPendingWithdrawals(data || []);
         }
         setIsLoading(false);
-    };
+    }, [toast]);
 
     useEffect(() => {
         fetchWithdrawals();
@@ -40,10 +40,10 @@ export default function AdminWithdrawalsPage() {
         return () => {
             supabase.removeChannel(channel);
         };
-    }, []);
+    }, [fetchWithdrawals]);
 
     const handleAction = async (withdrawalId: number, status: 'approved' | 'rejected') => {
-        const { success, error } = await updateWithdrawalStatus(withdrawalId, status);
+        const { success: _success, error } = await updateWithdrawalStatus(withdrawalId, status);
         
         if (error) {
             toast({ variant: 'destructive', title: 'Error', description: error });
@@ -113,7 +113,7 @@ export default function AdminWithdrawalsPage() {
                              <div className="flex flex-col justify-center">
                                  <h4 className="font-semibold mb-4">Action Required</h4>
                                 <p className="text-muted-foreground mb-4">
-                                    Verify the user's details and process the payment. If rejecting, the funds will be returned to the user's balance.
+                                    Verify the user&apos;s details and process the payment. If rejecting, the funds will be returned to the user&apos;s balance.
                                 </p>
                                 <div className="flex gap-4">
                                     <Button className="flex-1 glow-primary" size="lg" onClick={() => handleAction(request.id, 'approved')} disabled={!request.withdrawal_method}>

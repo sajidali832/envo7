@@ -11,7 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 
-type Plan = {
+export type Plan = {
     id: number;
     title: string;
     price: string;
@@ -19,7 +19,7 @@ type Plan = {
     dailyReturn: number;
     validity: number;
     bonus: string;
-    glowColor: string;
+    glowColor: 'primary' | 'accent';
     isPopular?: boolean;
 }
 
@@ -70,7 +70,7 @@ export function PlansClientPage({ plans, referrerName, refId }: PlansClientPageP
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 items-stretch">
               {plans.map((plan) => (
-                <GlowingCard key={plan.id} className="flex flex-col" glowColor={plan.glowColor as any}>
+                <GlowingCard key={plan.id} className="flex flex-col" glowColor={plan.glowColor}>
                   <CardHeader className="text-center">
                     {plan.id === 0 && (
                        <div className="mx-auto bg-green-600 text-white rounded-full px-4 py-1 text-sm font-semibold mb-2 flex items-center gap-2">

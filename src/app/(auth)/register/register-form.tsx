@@ -51,7 +51,7 @@ export function RegisterForm() {
         return;
       }
       setUsernameStatus('checking');
-      const { data, error } = await supabase.from('profiles').select('id').eq('username', uname).single();
+      const { data, error: _error } = await supabase.from('profiles').select('id').eq('username', uname).single();
       if (data) {
         setUsernameStatus('taken');
         setUsernameError('This username is already taken. Please try another.');
@@ -70,7 +70,7 @@ export function RegisterForm() {
         return;
       }
       setEmailStatus('checking');
-      const { data, error } = await supabase.rpc('email_exists', { p_email: mail });
+      const { data, error: _error } = await supabase.rpc('email_exists', { p_email: mail });
       
       if (data) {
         setEmailStatus('taken');
@@ -106,7 +106,7 @@ export function RegisterForm() {
         const num = Math.floor(100 + Math.random() * 900);
         newUsername = `${adj}${noun}${num}`;
         
-        const { data, error } = await supabase.from('profiles').select('id').eq('username', newUsername).single();
+        const { data, error: _error } = await supabase.from('profiles').select('id').eq('username', newUsername).single();
         if (!data) {
             isUnique = true;
         }
@@ -310,7 +310,7 @@ export function RegisterForm() {
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" className="w-full glow-accent" isLoading={isLoading} disabled={usernameStatus === 'taken' || emailStatus === 'taken' || usernameStatus === 'checking' || emailStatus === 'checking'}>{isFreePlan ? 'Start Now' : 'Create Account'}</Button>
+          <Button type="submit" className="w-full glow-accent" isLoading={isLoading} disabled={usernameStatus === 'taken' || emailStatus === 'taken' || usernameStatus === 'checking' || emailStatus === 'checking'}>{isFreePlan ? "Start Now" : "Create Account"}</Button>
           <p className="text-sm text-muted-foreground">
             Already have an account?{' '}
             <Link href="/sign-in" className="font-semibold text-primary hover:underline">
