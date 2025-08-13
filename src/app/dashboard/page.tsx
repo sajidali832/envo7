@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { GlowingCard } from "@/components/glowing-card"
-import { DollarSign, Landmark, Users, List, ArrowUpRight } from "lucide-react"
+import { DollarSign, Landmark, Users, History } from "lucide-react"
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,22 +22,33 @@ type DashboardStats = {
     plan_id: string;
 }
 
+type EarningsHistory = {
+    id: number;
+    amount: number;
+    type: string;
+    description: string;
+    created_at: string;
+}
+
 export default function DashboardPage() {
     const { user, profile } = useAuth();
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [earningsHistory, setEarningsHistory] = useState<EarningsHistory[]>([]);
+    const [isLoadingHistory, setIsLoadingHistory] = useState(true);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
             if (user) {
                 setIsLoading(true);
+                setIsLoadingHistory(true);
                 
+                // Fetch profile data
                 const { data: profileData, error: profileError } = await supabase
                     .from('profiles')
                     .select('balance, total_investment, referral_earnings, selected_plan')
                     .eq('id', user.id)
                     .single();
-
 
                 if (profileError) {
                     console.error('Error fetching profile for dashboard:', profileError);
@@ -50,7 +61,22 @@ export default function DashboardPage() {
                     });
                 }
                 
+                // Fetch earnings history
+                const { data: historyData, error: historyError } = await supabase
+                    .from('earnings_history')
+                    .select('id, amount, type, description, created_at')
+                    .eq('user_id', user.id)
+                    .order('created_at', { ascending: false })
+                    .limit(10);
+                
+                if (historyError) {
+                    console.error('Error fetching earnings history:', historyError);
+                } else {
+                    setEarningsHistory(historyData || []);
+                }
+                
                 setIsLoading(false);
+                setIsLoadingHistory(false);
             }
         };
 
@@ -90,14 +116,45 @@ export default function DashboardPage() {
 
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><List /> Recent Transactions</CardTitle>
+                <CardTitle className="flex items-center gap-2"><History /> Earnings History</CardTitle>
                 <CardDescription>A log of your daily earnings and bonuses.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                    {isLoading ? <p>Loading history...</p> : (
+                    {isLoadingHistory ? (
+                        <div className="space-y-2">
+                            <Skeleton className="h-4 w-full" />
+                            <Skeleton className="h-4 w-3/4" />
+                            <Skeleton className="h-4 w-1/2" />
+                        </div>
+                    ) : earningsHistory.length > 0 ? (
+                        <div className="space-y-3 max-h-64 overflow-y-auto">
+                            {earningsHistory.map((earning: EarningsHistory) => (
+                                <div key={earning.id} className="flex items-center justify-between p-3 bg-secondary/50 rounded-lg">
+                                    <div className="flex-1">
+                                        <p className="font-medium text-sm">{earning.description}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {new Date(earning.created_at).toLocaleDateString('en-US', {
+                                                year: 'numeric',
+                                                month: 'short',
+                                                day: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            })}
+                                        </p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="font-semibold text-green-600">+{earning.amount} PKR</p>
+                                        <p className="text-xs text-muted-foreground capitalize">{earning.type.replace('_', ' ')}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
                         <div className="text-center text-muted-foreground py-8">
-                            Your earnings history will appear here.
+                            <History className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                            <p>No earnings history yet.</p>
+                            <p className="text-sm">Your daily earnings will appear here once they start.</p>
                         </div>
                     )}
                 </div>
